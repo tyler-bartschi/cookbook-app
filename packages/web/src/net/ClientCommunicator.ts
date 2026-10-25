@@ -11,12 +11,31 @@ export class ClientCommunicator {
   }
   // POST, GET, PATCH
 
+  // requires a JSON response
   public async makePostReq<REQ extends object, SCHEMA extends z.ZodType>(
     endpoint: string,
     req: REQ | undefined,
     responseSchema: SCHEMA,
     headers?: Headers,
-  ): Promise<z.output<SCHEMA>> {
+    expectNull?: false,
+  ): Promise<z.output<SCHEMA>>;
+
+  // requires a 204: No Content response
+  public async makePostReq<REQ extends object>(
+    endpoint: string,
+    req: REQ | undefined,
+    responseSchema: undefined,
+    headers: Headers | undefined,
+    expectNull: true,
+  ): Promise<null>;
+
+  public async makePostReq<REQ extends object, SCHEMA extends z.ZodType>(
+    endpoint: string,
+    req: REQ | undefined,
+    responseSchema: SCHEMA | undefined,
+    headers?: Headers,
+    expectNull: boolean = false,
+  ): Promise<z.output<SCHEMA> | null> {
     // Server facade must provide authorization header with AuthToken when required
     const reqHeaders: Headers = new Headers(headers);
 
@@ -30,6 +49,104 @@ export class ClientCommunicator {
     const params = this.getParams("POST", reqHeaders, body);
 
     const response = await fetch(url, params);
+
+    return await this.parseResponse(response, responseSchema, "makePostReq", expectNull);
+  }
+
+  public async makeGetReq<SCHEMA extends z.ZodType>(
+    endpoint: string,
+    responseSchema: SCHEMA,
+    headers?: Headers,
+  ): Promise<z.output<SCHEMA>> {
+    const reqHeaders: Headers = new Headers(headers);
+
+    const url = this.getUrl(endpoint);
+    const params = this.getParams("GET", reqHeaders);
+
+    const response = await fetch(url, params);
+
+    return await this.parseResponse(response, responseSchema, "makeGetReq");
+  }
+
+  public async makePatchReq<REQ extends object, SCHEMA extends z.ZodType>(
+    endpoint: string,
+    req: REQ,
+    responseSchema: SCHEMA,
+    headers?: Headers,
+  ): Promise<z.output<SCHEMA>> {
+    const reqHeaders: Headers = new Headers(headers);
+
+    const body: BodyInit = JSON.stringify(req);
+    reqHeaders.set("Content-Type", "application/json");
+
+    const url = this.getUrl(endpoint);
+    const params = this.getParams("PATCH", reqHeaders, body);
+
+    const response = await fetch(url, params);
+
+    return await this.parseResponse(response, responseSchema, "makePatchReq");
+  }
+
+  // JSON response
+  private async parseResponse<SCHEMA extends z.ZodType>(
+    response: Response,
+    responseSchema: SCHEMA,
+    callingFunction: string,
+    expectNull?: false,
+  ): Promise<z.output<SCHEMA>>;
+
+  // JSON and null response, supporting parameter forwarding from makePostReq
+  private async parseResponse<SCHEMA extends z.ZodType>(
+    response: Response,
+    responseSchema: SCHEMA | undefined,
+    callingFunction: string,
+    expectNull: boolean,
+  ): Promise<z.output<SCHEMA> | null>;
+
+  private async parseResponse<SCHEMA extends z.ZodType>(
+    response: Response,
+    responseSchema: SCHEMA | undefined,
+    callingFunction: string,
+    expectNull: boolean = false,
+  ): Promise<z.output<SCHEMA> | null> {
+    if (!response.ok) {
+      let errorResult;
+
+      try {
+        errorResult = ErrorResponseSchema.safeParse(await response.json());
+      } catch (error: unknown) {
+        if (error instanceof SyntaxError) {
+          console.log(`Parse error in ${callingFunction}, response code is not OK:`, error);
+        } else {
+          throw error;
+        }
+      }
+
+      if (errorResult?.success) {
+        throw new ClientRequestError(errorResult.data.message, response.status);
+      }
+
+      throw new ClientRequestError(
+        `Request failed with status ${response.status}`,
+        response.status,
+      );
+    }
+
+    if (expectNull) {
+      if (response.status !== 204) {
+        throw new ClientResponseValidationError(
+          `Expected a 204 No Content response, received a ${response.status}`,
+          response.status,
+        );
+      }
+
+      return null;
+    }
+
+    if (responseSchema === undefined) {
+      throw new Error("A response schema is required for JSON responses");
+    }
+
     let responseBody: unknown;
     try {
       responseBody = await response.json();
@@ -45,19 +162,6 @@ export class ClientCommunicator {
       }
 
       throw error;
-    }
-
-    if (!response.ok) {
-      const errorResult = ErrorResponseSchema.safeParse(responseBody);
-
-      if (errorResult.success) {
-        throw new ClientRequestError(errorResult.data.message, response.status);
-      }
-
-      throw new ClientRequestError(
-        `Request failed with status ${response.status}`,
-        response.status,
-      );
     }
 
     try {
