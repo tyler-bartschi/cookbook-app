@@ -1,13 +1,13 @@
 import "./App.css";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import MainLayout from "./mainLayout/MainLayout";
-import Home from "./mainPages/Home";
-import Browse from "./mainPages/Browse";
-import Search from "./mainPages/Search";
-import Post from "./mainPages/Post";
-import Ask from "./mainPages/Ask";
-import Login from "./authentication/login/Login";
-import Register from "./authentication/register/Register";
+import MainLayout from "./components/mainLayout/MainLayout";
+import Home from "./components/mainPages/Home";
+import Browse from "./components/mainPages/Browse";
+import Search from "./components/mainPages/Search";
+import Post from "./components/mainPages/Post";
+import Ask from "./components/mainPages/Ask";
+import Login from "./components/authentication/login/Login";
+import Register from "./components/authentication/register/Register";
 import { useState } from "react";
 
 const App = () => {

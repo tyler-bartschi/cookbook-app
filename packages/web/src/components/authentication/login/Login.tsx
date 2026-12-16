@@ -3,7 +3,7 @@ import AuthenticationFormLayout from "../AuthenticationFormLayout";
 import "./Login.css";
 import AuthenticationFields from "../AuthenticationFields";
 import { Link } from "react-router-dom";
-import { LoginPresenter, LoginView } from "../../presenter/authentication/LoginPresenter";
+import { LoginPresenter, LoginView } from "../../../presenter/authentication/LoginPresenter";
 
 interface Props {
   previousUrl?: string;
