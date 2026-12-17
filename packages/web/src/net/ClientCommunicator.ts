@@ -116,7 +116,7 @@ export class ClientCommunicator {
         errorResult = ErrorResponseSchema.safeParse(await response.json());
       } catch (error: unknown) {
         if (error instanceof SyntaxError) {
-          console.log(`Parse error in ${callingFunction}, response code is not OK:`, error);
+          console.error(`Parse error in ${callingFunction}, response code is not OK:`, error);
         } else {
           throw error;
         }

@@ -9,9 +9,9 @@ import {
   RegisterView,
 } from "../../../presenter/authentication/RegisterPresenter";
 
-interface Props {
-  previousUrl?: string;
-}
+// interface Props {
+//   previousUrl?: string;
+// }
 
 const Register = () => {
   // username, email, password, remember me, image

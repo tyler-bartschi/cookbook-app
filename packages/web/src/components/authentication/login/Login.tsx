@@ -5,11 +5,11 @@ import AuthenticationFields from "../AuthenticationFields";
 import { Link } from "react-router-dom";
 import { LoginPresenter, LoginView } from "../../../presenter/authentication/LoginPresenter";
 
-interface Props {
-  previousUrl?: string;
-}
+// interface Props {
+//   previousUrl?: string;
+// }
 
-const Login = (props: Props) => {
+const Login = (/* props: Props */) => {
   const [userIdentifier, setUserIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
