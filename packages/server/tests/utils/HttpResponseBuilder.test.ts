@@ -1,20 +1,29 @@
 /*
 Tests for the HttpResponseBuilder
 
-isObject (a dependency of HttpResponseBuilder) is trivially simple and is tested, so it is not mocked
+The object predicate is mocked so these tests isolate HTTP response construction.
 */
 
+import { jest } from "@jest/globals";
+import { BaseError } from "../../src/model/errors/BaseError.js";
+import { ErrorCode } from "../../src/model/errors/ErrorCode.js";
 import { AuthParseError } from "../../src/model/errors/error-code/AuthParseError.js";
 import { UserServiceError } from "../../src/model/errors/informative-error-code/UserServiceError.js";
 import {
   APPLICATION_JSON_HEADER,
   DEFAULT_CORS_HEADERS,
 } from "../../src/utils/DefaultCorsHeaders.js";
-import { HttpResponseBuilder } from "../../src/utils/HttpResponseBuilder.js";
+const isObject = jest.fn().mockReturnValue(false);
+jest.unstable_mockModule("../../src/utils/IsObject.js", () => ({ isObject }));
+const { HttpResponseBuilder } = await import("../../src/utils/HttpResponseBuilder.js");
+beforeEach(() => {
+  isObject.mockReset().mockReturnValue(false);
+});
 
 describe("HttpResponseBuilder", () => {
   describe("buildCustomResponse", () => {
     it("properly builds a custom response with a provided body and header object", () => {
+      isObject.mockReturnValue(true);
       const code: number = 406;
       const body = { messsage: "hello" };
       const header = { "x-header": "header" };
@@ -28,6 +37,7 @@ describe("HttpResponseBuilder", () => {
     });
 
     it("properly builds a custom response with a provided body but no header", () => {
+      isObject.mockReturnValue(true);
       const code: number = 506;
       const body = { message: "goodbye" };
 
@@ -79,6 +89,7 @@ describe("HttpResponseBuilder", () => {
 
   describe("successfulJsonResponse", () => {
     it("properly builds a successful JSON response", () => {
+      isObject.mockReturnValue(true);
       const body = { message: "hello" };
 
       const response = HttpResponseBuilder.successfulJsonResponse(body);
@@ -142,5 +153,49 @@ describe("HttpResponseBuilder", () => {
       });
       expect(response.body).toEqual(JSON.stringify({ message: "hello" }));
     });
+  });
+});
+
+describe("HttpResponseBuilder edge cases", () => {
+  it.each([null, false, true, 0, 42, [], () => {}])(
+    "rejects unsupported custom body %p",
+    (body) => {
+      expect(() => HttpResponseBuilder.buildCustomResponse(200, body as object)).toThrow(
+        "body must be an object or a string",
+      );
+    },
+  );
+
+  it("preserves an empty string body", () => {
+    expect(HttpResponseBuilder.buildCustomResponse(204, "").body).toBe("");
+  });
+
+  it("preserves numeric and boolean header values", () => {
+    expect(
+      HttpResponseBuilder.buildCustomResponse(200, undefined, { count: 0, enabled: false }).headers,
+    ).toEqual({ count: 0, enabled: false });
+  });
+
+  it("reports serialization failure rather than returning a partial response", () => {
+    isObject.mockReturnValue(true);
+    const body: { circular?: unknown } = {};
+    body.circular = body;
+    expect(() => HttpResponseBuilder.successfulJsonResponse(body)).toThrow(TypeError);
+  });
+
+  it.each([null, undefined, 0, false, { reason: "unknown" }])(
+    "formats a non-Error thrown value %p",
+    (error) => {
+      const response = HttpResponseBuilder.buildErrorResponse(error);
+      expect(response.statusCode).toBe(500);
+      expect(JSON.parse(response.body!)).toEqual({ message: String(error) });
+    },
+  );
+
+  it("falls back to 500 for an unknown BaseError code", () => {
+    const error = new BaseError("future failure", "FutureCode" as ErrorCode);
+    const response = HttpResponseBuilder.buildErrorResponse(error);
+    expect(response.statusCode).toBe(500);
+    expect(JSON.parse(response.body!)).toEqual({ message: `Unknown error: ${String(error)}` });
   });
 });
