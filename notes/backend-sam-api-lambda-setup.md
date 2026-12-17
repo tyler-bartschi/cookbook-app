@@ -222,24 +222,24 @@ copy/paste aid.
 
 Based on `notes/user.md` and the current handler files:
 
-| Method | Path | Handler file |
-| --- | --- | --- |
-| POST | `/auth/register` | `src/handlers/auth/RegisterHandler.ts` |
-| POST | `/auth/login` | `src/handlers/auth/LoginHandler.ts` |
-| POST | `/auth/logout` | `src/handlers/auth/LogoutHandler.ts` |
-| GET | `/auth/session` | `src/handlers/auth/SessionHandler.ts` |
-| POST | `/auth/update-password` | `src/handlers/auth/UpdatePasswordHandler.ts` |
-| GET | `/user/{type}/{id}` | `src/handlers/user/GetPublicUserHandler.ts` |
-| GET | `/user/me` | `src/handlers/user/GetUserHandler.ts` |
-| PATCH | `/user/me/username` | `src/handlers/user/UpdateUsernameHandler.ts` |
-| PATCH | `/user/me/email` | `src/handlers/user/UpdateEmailHandler.ts` |
-| PATCH | `/user/me/profile-picture` | `src/handlers/user/UpdateProfilePictureHandler.ts` |
+| Method | Path                       | Handler file                                       |
+| ------ | -------------------------- | -------------------------------------------------- |
+| POST   | `/auth/register`           | `src/handlers/auth/RegisterHandler.ts`             |
+| POST   | `/auth/login`              | `src/handlers/auth/LoginHandler.ts`                |
+| POST   | `/auth/logout`             | `src/handlers/auth/LogoutHandler.ts`               |
+| GET    | `/auth/session`            | `src/handlers/auth/SessionHandler.ts`              |
+| POST   | `/auth/update-password`    | `src/handlers/auth/UpdatePasswordHandler.ts`       |
+| GET    | `/user/{type}/{id}`        | `src/handlers/user/GetPublicUserHandler.ts`        |
+| GET    | `/user/me`                 | `src/handlers/user/GetUserHandler.ts`              |
+| PATCH  | `/user/me/username`        | `src/handlers/user/UpdateUsernameHandler.ts`       |
+| PATCH  | `/user/me/email`           | `src/handlers/user/UpdateEmailHandler.ts`          |
+| PATCH  | `/user/me/profile-picture` | `src/handlers/user/UpdateProfilePictureHandler.ts` |
 
 For path parameters, API Gateway will populate:
 
 ```ts
-event.pathParameters?.type
-event.pathParameters?.id
+event.pathParameters?.type;
+event.pathParameters?.id;
 ```
 
 for `/user/{type}/{id}`.

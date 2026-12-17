@@ -1,4 +1,4 @@
-AWSTemplateFormatVersion: '2010-09-09'
+AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
 Description: Deploy the distribution stack for the static React site at cookbook.tylerbartschi.com
 
@@ -6,7 +6,7 @@ Parameters:
   HostedZoneId:
     Type: String
     Description: Route53 Hosted Zone ID for tylerbartschi.com
-  
+
   SiteDomainName:
     Type: String
     Default: cookbook.tylerbartschi.com
@@ -46,16 +46,16 @@ Resources:
     Type: AWS::CloudFront::OriginAccessControl
     Properties:
       OriginAccessControlConfig:
-        Name: !Sub '${AWS::StackName}-oac'
+        Name: !Sub "${AWS::StackName}-oac"
         Description: OAC for cookbook frontend
         OriginAccessControlOriginType: s3
         SigningBehavior: always
         SigningProtocol: sigv4
-  
+
   SpaRewriteFunction:
     Type: AWS::CloudFront::Function
     Properties:
-      Name: !Sub '${AWS::StackName}-spa-rewrite'
+      Name: !Sub "${AWS::StackName}-spa-rewrite"
       AutoPublish: true
       FunctionConfig:
         Comment: Rewrite React SPA routes to /index.html
@@ -87,13 +87,13 @@ Resources:
           // Real asset file like /assets/main123abc.js
           return request;
         }
-  
+
   SiteDistribution:
     Type: AWS::CloudFront::Distribution
     Properties:
       DistributionConfig:
         Enabled: true
-        Comment: !Sub 'Distribution for the cookbook frontend for ${SiteDomainName}'
+        Comment: !Sub "Distribution for the cookbook frontend for ${SiteDomainName}"
         DefaultRootObject: index.html
         HttpVersion: http2and3
         IPV6Enabled: true
@@ -108,7 +108,7 @@ Resources:
             S3OriginConfig:
               OriginAccessIdentity: ""
             OriginAccessControlId: !GetAtt SiteOAC.Id
-        
+
         DefaultCacheBehavior:
           TargetOriginId: siteS3Origin
           ViewerProtocolPolicy: redirect-to-https
@@ -124,7 +124,7 @@ Resources:
           FunctionAssociations:
             - EventType: viewer-request
               FunctionARN: !GetAtt SpaRewriteFunction.FunctionMetadata.FunctionARN
-        
+
         ViewerCertificate:
           AcmCertificateArn: !Ref SiteCertificate
           SslSupportMethod: sni-only
@@ -142,11 +142,11 @@ Resources:
             Principal:
               Service: cloudfront.amazonaws.com
             Action: s3:GetObject
-            Resource: !Sub '${SiteBucket.Arn}/*'
+            Resource: !Sub "${SiteBucket.Arn}/*"
             Condition:
               StringEquals:
-                AWS:SourceArn: !Sub 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${SiteDistribution}'
-  
+                AWS:SourceArn: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${SiteDistribution}"
+
   SiteAliasA:
     Type: AWS::Route53::RecordSet
     Properties:

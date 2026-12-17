@@ -50,7 +50,7 @@ export class FieldValidator<T extends z.ZodType> {
 
   /**
    * Returns the result object of the validation
-   */  
+   */
   public get result(): ValidationResult<z.infer<T>> {
     return this._result;
   }

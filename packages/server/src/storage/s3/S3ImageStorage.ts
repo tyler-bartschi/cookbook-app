@@ -7,7 +7,10 @@ import { ObjectDeleteError } from "../../model/errors/error-code/ObjectDeleteErr
 export class S3ImageStorage implements ImageStorage {
   private readonly _bucketName: string = serverConfig.profilePictures.bucketName;
   private readonly _bucketRegion: string = serverConfig.profilePictures.bucketRegion;
-  private readonly _cloudfrontUrl: string = serverConfig.profilePictures.cloudfrontUrl.replace(/\/+$/, "");
+  private readonly _cloudfrontUrl: string = serverConfig.profilePictures.cloudfrontUrl.replace(
+    /\/+$/,
+    "",
+  );
 
   private readonly _client = new S3Client({ region: this._bucketRegion });
 

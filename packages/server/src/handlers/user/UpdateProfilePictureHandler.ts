@@ -5,7 +5,11 @@
 import { APIGatewayProxyEventV2, APIGatewayProxyStructuredResultV2 } from "aws-lambda";
 import { initServices } from "../init.js";
 import { FieldValidator } from "../../utils/FieldValidator.js";
-import { UpdateProfilePictureRequestSchema, UpdateProfilePictureResponse, UserDto } from "@cookbook/shared";
+import {
+  UpdateProfilePictureRequestSchema,
+  UpdateProfilePictureResponse,
+  UserDto,
+} from "@cookbook/shared";
 import {
   AuthorizationExistsResponse,
   validateAuthorizationExists,

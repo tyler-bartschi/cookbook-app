@@ -12,7 +12,7 @@ export class DynamoDaoFactory implements DaoFactory {
     this._authDao = new DynamoAuthDao();
     this._userDao = new DynamoUserDao();
   }
-  
+
   public getAuthDao(): AuthDao {
     return this._authDao;
   }

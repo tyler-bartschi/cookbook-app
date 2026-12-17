@@ -49,9 +49,9 @@ export interface AuthDao {
    */
   getAllActiveLongTermAuthTokens: (userId: string) => Promise<AuthToken[]>;
 
-  /** 
+  /**
    * Updates all auth tokens in the given array, can be either short or long term
-   * 
+   *
    * @param tokens array of short and/or long term auth tokens to update
    * @returns void
    */

@@ -89,13 +89,13 @@ export class AuthService {
     }
 
     const now = Date.now();
-    if (now > existingAuthToken.expiresAt.getTime()) {
+    if (now >= existingAuthToken.expiresAt.getTime()) {
       return {
         valid: false,
         reason: "Auth token has expired",
       };
     }
-    if (now > existingAuthToken.createdAt.getTime() + MAXIMUM_TIME_TO_LIVE) {
+    if (now >= existingAuthToken.createdAt.getTime() + MAXIMUM_TIME_TO_LIVE) {
       return {
         valid: false,
         reason: "Auth token has exceeded the maximum time to live",
@@ -234,8 +234,9 @@ export class AuthService {
     tokenId: string;
     rawToken: string;
   } {
-    const [tokenId, rawToken] = token.split(".");
-    if (!tokenId || !rawToken) {
+    const [tokenId, rawToken, ...extra] = token.split(".").map((val: string) => val.trim());
+
+    if (!tokenId || !rawToken || extra.length > 0) {
       throw new AuthServiceError("AuthToken provided is malformed");
     }
 
@@ -253,10 +254,23 @@ export class AuthService {
    */
   private parseErrorMessage(error: unknown): string {
     return error instanceof DataAccessError
-      ? (error.message.split(":")[1]?.trim() ?? "")
+      ? this.parseDataAccessError(error)
       : error instanceof Error
         ? error.message
         : String(error);
+  }
+
+  /**
+   * Parses specifically a DataAccessError
+   *
+   * @param error the DataAccessError to parse
+   * @returns the error message after the first colon
+   */
+  private parseDataAccessError(error: DataAccessError): string {
+    let colonIndex = error.message.indexOf(":");
+    colonIndex = colonIndex < 0 ? 0 : colonIndex + 1;
+
+    return error.message.slice(colonIndex).trim();
   }
 
   /**

@@ -1,4 +1,4 @@
-AWSTemplateFormatVersion: '2010-09-09'
+AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
 Description: SAM config for the cookbook-backend
 
@@ -6,7 +6,7 @@ Parameters:
   MaxRCUs:
     Type: Number
     Default: 10
-  
+
   MaxWCUs:
     Type: Number
     Default: 10
@@ -51,7 +51,6 @@ Resources:
           - authorization
         MaxAge: 600
 
-
   #
   # Lambdas
   #
@@ -89,7 +88,7 @@ Resources:
         Sourcemap: true
         EntryPoints:
           - src/handlers/auth/LoginHandler.ts
-  
+
   LogoutFunction:
     Type: AWS::Serverless::Function
     Properties:
@@ -158,7 +157,7 @@ Resources:
         Sourcemap: true
         EntryPoints:
           - src/handlers/auth/RegisterHandler.ts
-    
+
   SessionFunction:
     Type: AWS::Serverless::Function
     Properties:
@@ -222,7 +221,7 @@ Resources:
         Sourcemap: true
         EntryPoints:
           - src/handlers/auth/UpdatePasswordHandler.ts
-  
+
   # User endpoints
 
   GetPublicUserFunction:
@@ -317,7 +316,7 @@ Resources:
         Sourcemap: true
         EntryPoints:
           - src/handlers/user/UpdateEmailHandler.ts
-  
+
   UpdateProfilePictureFunction:
     Type: AWS::Serverless::Function
     Properties:
@@ -435,7 +434,7 @@ Resources:
             OriginAccessControlId: !Ref profilePicturesOAC
             S3OriginConfig:
               OriginAccessIdentity: ""
-        
+
         DefaultCacheBehavior:
           TargetOriginId: ProfilePicturesS3Origin
           ViewerProtocolPolicy: redirect-to-https
@@ -448,7 +447,7 @@ Resources:
             - HEAD
           Compress: true
           CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
-  
+
   profilePicturesBucketPolicy:
     Type: AWS::S3::BucketPolicy
     Properties:
@@ -486,7 +485,6 @@ Resources:
       KeySchema:
         - AttributeName: pk
           KeyType: HASH
-    
 
   cookbookLongTermAuth:
     Type: AWS::DynamoDB::Table
@@ -497,7 +495,7 @@ Resources:
       OnDemandThroughput:
         MaxReadRequestUnits: !Ref MaxRCUs
         MaxWriteRequestUnits: !Ref MaxWCUs
-      
+
       AttributeDefinitions:
         - AttributeName: token_id
           AttributeType: S
@@ -512,7 +510,7 @@ Resources:
       TimeToLiveSpecification:
         AttributeName: ttl_at
         Enabled: true
-      
+
       GlobalSecondaryIndexes:
         - IndexName: cookbook_long_term_auth_index
           KeySchema:
@@ -536,7 +534,7 @@ Resources:
       OnDemandThroughput:
         MaxReadRequestUnits: !Ref MaxRCUs
         MaxWriteRequestUnits: !Ref MaxWCUs
-      
+
       AttributeDefinitions:
         - AttributeName: token_id
           AttributeType: S
@@ -547,11 +545,11 @@ Resources:
       KeySchema:
         - AttributeName: token_id
           KeyType: HASH
-      
+
       TimeToLiveSpecification:
         AttributeName: ttl_at
         Enabled: true
-      
+
       GlobalSecondaryIndexes:
         - IndexName: cookbook_short_term_auth_index
           KeySchema:
@@ -568,6 +566,6 @@ Resources:
 Outputs:
   ApiBaseUrl:
     Value: !Sub "https://${CookbookHttpApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/prod"
-  
+
   ProfilePicturesCloudFrontBaseUrl:
     Value: !Sub "https://${profilePicturesDistribution.DomainName}"

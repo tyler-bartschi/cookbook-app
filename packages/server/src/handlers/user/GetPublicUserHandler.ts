@@ -49,10 +49,7 @@ export async function handler(
   }
 
   try {
-    const user: PublicUserDto = await userService.getPublicUser(
-      trueType,
-      id.trim(),
-    );
+    const user: PublicUserDto = await userService.getPublicUser(trueType, id.trim());
     return HttpResponseBuilder.successfulJsonResponse({ user: user } as GetPublicUserResponse);
   } catch (error: unknown) {
     return HttpResponseBuilder.buildErrorResponse(error);

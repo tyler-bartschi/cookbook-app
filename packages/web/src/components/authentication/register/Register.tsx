@@ -4,7 +4,10 @@ import { Link } from "react-router-dom";
 import AuthenticationFormLayout from "../AuthenticationFormLayout";
 import FieldError from "../FieldError";
 import AuthenticationFields from "../AuthenticationFields";
-import { RegisterPresenter, RegisterView } from "../../../presenter/authentication/RegisterPresenter";
+import {
+  RegisterPresenter,
+  RegisterView,
+} from "../../../presenter/authentication/RegisterPresenter";
 
 interface Props {
   previousUrl?: string;

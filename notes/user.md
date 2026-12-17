@@ -4,68 +4,68 @@
 
 Server-side:
 
-* UserId (unique) (partition key)
-* Username (unique)
-* Email (unique) - maybe implement some sort of email update service eventually?
-* Password (hashed and salted, bcrypt)
-* Profile picture url - stored in S3
+- UserId (unique) (partition key)
+- Username (unique)
+- Email (unique) - maybe implement some sort of email update service eventually?
+- Password (hashed and salted, bcrypt)
+- Profile picture url - stored in S3
 
 Client-side (private):
 
-* UserId
-* Username
-* email
-* profile picture url
+- UserId
+- Username
+- email
+- profile picture url
 
 Client-side (public):
 
-* Username
-* profile picture url
+- Username
+- profile picture url
 
-*A user is associated with a list of favorited recipes and a list of posted recipes. I don't think we need to contain any of that info on the user itself, since the 
-username is a unique partition key and can be used in other tables for that purpose*
+_A user is associated with a list of favorited recipes and a list of posted recipes. I don't think we need to contain any of that info on the user itself, since the
+username is a unique partition key and can be used in other tables for that purpose_
 
-
-**Note:** TTL must be in *seconds*, but milliseconds
+**Note:** TTL must be in _seconds_, but milliseconds
 
 **Long Term Auth**
 
 Server-side:
 
-* TokenID (Partition key)
-* AuthToken (hashed)
-* Associated userId
-* Created at
-* Last used at
-* expires at
-* revoked at
-* ttlAt
+- TokenID (Partition key)
+- AuthToken (hashed)
+- Associated userId
+- Created at
+- Last used at
+- expires at
+- revoked at
+- ttlAt
 
 Client-side:
 
-* TokenID + authtoken => `${tokenId}.${token}`
-* associated userId
+- TokenID + authtoken => `${tokenId}.${token}`
+- associated userId
 
 **Short Term Auth**
 
 Server-side:
 
-* token id (Partition key)
-* AuthToken (hashed)
-* Associated userId
-* created at
-* last used at
-* expires at
-* revoked at
-* ttlAt
+- token id (Partition key)
+- AuthToken (hashed)
+- Associated userId
+- created at
+- last used at
+- expires at
+- revoked at
+- ttlAt
 
 Client-side:
-* tokenId + authtoken, same as above
-* associated userId
 
-*Use crypto.randomBytes(32).toString("base64url") for generating the auth token itself (more secure) then hash it for storage in dynamo*  
-*Use crypto.createHash("sha256").update(token).digest("hex") to hash the thing, store the hashed version and compare*  
-*To generate the tokenId, use crypto.randomBytes(16).toString("hex") and store this. User gets tokenId.raw_token, when they send it back can validate with that*
+- tokenId + authtoken, same as above
+- associated userId
+
+_Use crypto.randomBytes(32).toString("base64url") for generating the auth token itself (more secure) then hash it for storage in dynamo_  
+_Use crypto.createHash("sha256").update(token).digest("hex") to hash the thing, store the hashed version and compare_  
+_To generate the tokenId, use crypto.randomBytes(16).toString("hex") and store this. User gets tokenId.raw_token, when they send it back can validate with that_
 
 Explanation of AuthTokens:
 
@@ -117,9 +117,7 @@ Auth Flow:
 - server validates, returns either the user or a 401
 - frontend handles accordingly
 
-
 ## API Endpoints:
-
 
 POST /auth/register
 Headers: None
@@ -143,7 +141,7 @@ Headers: Authorization: `Bearer ${long-term-auth-token}`
 
 POST /auth/logout
 Headers: Authorization: `Bearer ${short-term-auth-token}`
- 
+
 - Revokes the given auth token, returns nothing
 
 POST /auth/update-password  
@@ -162,7 +160,7 @@ GET /user/me
 Headers: Authorization: `Bearer ${short-term-auth-token}`
 
 - returns the UserDto of the currently logged in user, including username, email,
-and profile picture
+  and profile picture
 - body not allowed
 
 PATCH /user/me/username  
@@ -185,7 +183,6 @@ Headers: Authorization `Bearer ${short-term-auth-token}`
 - Updates user profile picture, gets the user by auth token
 - Returns UserDto
 
-
 ### Databases needed:
 
 **cookbook_users**
@@ -193,20 +190,19 @@ Headers: Authorization `Bearer ${short-term-auth-token}`
 Partition key: user_id  
 Sort key: none
 
-
 - Stores the users
 - Requires 3 entries per user: first one with the actual generated user_id,
-second one with USERNAME#username for a unique username, and a third one
-with EMAIL#email for a unique email
-- Will have to use a transaction lookup, add, delete for changing usernames 
-and emails
+  second one with USERNAME#username for a unique username, and a third one
+  with EMAIL#email for a unique email
+- Will have to use a transaction lookup, add, delete for changing usernames
+  and emails
 
 **cookbook_long_term_auth**
 
 Partition key: tokenId  
 Sort key: none  
 TTL: ttlAt
-**Note:** TTL must be in *seconds*, but milliseconds
+**Note:** TTL must be in _seconds_, but milliseconds
 
 GSI:  
 Partition key: username  
@@ -219,11 +215,11 @@ Sort key: createdAt
 Partition key: tokenId  
 Sort key: none  
 TTL: ttlAt
-**Note:** TTL must be in *seconds*, but milliseconds
+**Note:** TTL must be in _seconds_, but milliseconds
 
 GSI:  
 Partition key: username  
-Sort Key: createdAt  
+Sort Key: createdAt
 
 - Stores the short-term auth tokens
 
@@ -232,28 +228,27 @@ Sort Key: createdAt
 **cookbook_profile_pictures**
 
 - Only the lambda can access this bucket, using the lambda execution role
-- frontend access profile pictures through a CloudFront distribution, for 
-security and privacy
+- frontend access profile pictures through a CloudFront distribution, for
+  security and privacy
 - Need to set the CloudFront to the free plan once it gets pushed up
 
 ### Lambdas and Endpoints Needed:
 
 1 Lambda per endpoint, use Services and DAOs
 
+POST /auth/register 201, 400, 409, 422 (password doesn't meet requirements)
+POST /auth/login 200, 400, 401
+POST /auth/logout 204, 401
+GET /auth/session 200, 401
+POST /auth/update-password 200, 400, 401, 422 (password doesn't meet requirements)
 
-POST  /auth/register           201, 400, 409, 422 (password doesn't meet requirements)
-POST  /auth/login              200, 400, 401
-POST  /auth/logout             204, 401
-GET   /auth/session            200, 401
-POST  /auth/update-password    200, 400, 401, 422 (password doesn't meet requirements)
-
-GET   /user/{type}/{id}        200, 400, 404
-GET   /user/me                 200, 401
-PATCH /user/me/username        200, 400, 401, 409
-PATCH /user/me/email           200, 400, 401, 409
+GET /user/{type}/{id} 200, 400, 404
+GET /user/me 200, 401
+PATCH /user/me/username 200, 400, 401, 409
+PATCH /user/me/email 200, 400, 401, 409
 PATCH /user/me/profile-picture 200, 400, 401, 422 (image data malformed)
 
-**All can return 500
+\*\*All can return 500
 
 400 bad-request
 401 unauthorized
@@ -263,12 +258,11 @@ PATCH /user/me/profile-picture 200, 400, 401, 422 (image data malformed)
 422 validation-error
 500 internal-server-error
 
-
-**Note:** TTL must be in *seconds*, not milliseconds
+**Note:** TTL must be in _seconds_, not milliseconds
 **Note:** Lots of things need to change: need to use an immutable userId
 for the partition key in the tables, this is better. use mulitiple
 indexes for lookup, and use multiple entries for uniqueness: USERNAME#alice
-and EMAIL#alice@gmail.com for the unique emails, allowing dynamodb to 
+and EMAIL#alice@gmail.com for the unique emails, allowing dynamodb to
 do transactional read/writes
 
 Usernames must have a minimum of 3 characters, passwords must have a minimum of 8

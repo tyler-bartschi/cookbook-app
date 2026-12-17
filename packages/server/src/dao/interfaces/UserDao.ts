@@ -36,7 +36,7 @@ export interface UserDao {
 
   /**
    * Updates a given user in the database, but only profilePictureUrl, password, and updatedAt
-   * 
+   *
    * @param user The user to update (with updated fields)
    * @returns void
    */
@@ -44,7 +44,7 @@ export interface UserDao {
 
   /**
    * Updates a user's username, along with the associated lookups
-   * 
+   *
    * @param user The user with the new information to save
    * @param currentUsername the current username associated with the user (not the new one)
    * @returns void
@@ -53,7 +53,7 @@ export interface UserDao {
 
   /**
    * Updates a user's email, along with the associated lookups
-   * 
+   *
    * @param user the user with the new information to save
    * @param currentEmail the current email associated with the user (not the new one)
    * @returns void

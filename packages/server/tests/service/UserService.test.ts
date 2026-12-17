@@ -473,69 +473,177 @@ describe.each(["username", "email"] as const)("UserService %s changes", (field) 
 });
 
 describe("UserService profile pictures", () => {
-  it("uploads and persists the replacement, then returns the converted DTO", async () => {
-    expect(await service.updateProfilePicture("token", picture)).toBe(dto);
+  const updatedDto = { ...dto, profilePictureUrl: "new-image" };
+
+  beforeEach(() => {
+    jest.mocked(user.toUserDto).mockReturnValue(updatedDto);
+  });
+
+  it("uploads and saves the replacement before deleting the old image and returning the new DTO", async () => {
+    dao.updateUser.mockImplementationOnce(async (savedUser) => {
+      expect(savedUser).toBe(user);
+      expect(savedUser).toMatchObject({
+        profilePictureUrl: "new-image",
+        updatedAt: new Date(now),
+      });
+      expect(storage.deleteProfilePicture).not.toHaveBeenCalled();
+    });
+
+    expect(await service.updateProfilePicture("token", picture)).toBe(updatedDto);
     expect(storage.uploadProfilePicture).toHaveBeenCalledWith(
       "user-id",
       "image-hash",
       picture.imageBytesAsBase64String,
       "png",
     );
+    expect(dao.updateUser).toHaveBeenCalledTimes(1);
     expect(storage.deleteProfilePicture).toHaveBeenCalledWith("old-image", "user-id");
-    expect(dao.updateUser).toHaveBeenCalledWith(user);
+    expect(storage.deleteProfilePicture).toHaveBeenCalledTimes(1);
     expect(user).toMatchObject({ profilePictureUrl: "new-image", updatedAt: new Date(now) });
+    expect(user.toUserDto).toHaveBeenCalledTimes(1);
   });
 
   it("skips old-image deletion when the user had no image", async () => {
     user.profilePictureUrl = "";
-    await service.updateProfilePicture("token", picture);
+
+    expect(await service.updateProfilePicture("token", picture)).toBe(updatedDto);
+    expect(dao.updateUser).toHaveBeenCalledWith(user);
+    expect(user.profilePictureUrl).toBe("new-image");
     expect(storage.deleteProfilePicture).not.toHaveBeenCalled();
   });
 
-  it("does not delete or save anything when upload fails", async () => {
-    const error = new Error("upload failed");
-    storage.uploadProfilePicture.mockRejectedValue(error);
-    await expect(service.updateProfilePicture("token", picture)).rejects.toBe(error);
-    expect(storage.deleteProfilePicture).not.toHaveBeenCalled();
-    expect(dao.updateUser).not.toHaveBeenCalled();
-  });
-
-  it.each([new Error("delete failed"), "delete failed"])(
-    "rolls back the new image when old-image deletion fails: %p",
+  it.each([new Error("upload failed"), "upload failed"])(
+    "does not change, delete or save anything when upload fails: %p",
     async (error) => {
-      storage.deleteProfilePicture.mockRejectedValueOnce(error).mockResolvedValueOnce(undefined);
-      await expect(service.updateProfilePicture("token", picture)).rejects.toMatchObject({
-        httpCode: 500,
-        message: "An error occurred attempting to delete the old profile picture: delete failed",
-      });
-      expect(storage.deleteProfilePicture).toHaveBeenNthCalledWith(2, "new-image", "user-id");
-      expect(dao.updateUser).not.toHaveBeenCalled();
+      const previousUpdatedAt = user.updatedAt;
+      storage.uploadProfilePicture.mockRejectedValue(error);
+
+      await expect(service.updateProfilePicture("token", picture)).rejects.toBe(error);
+
       expect(user.profilePictureUrl).toBe("old-image");
+      expect(user.updatedAt).toBe(previousUpdatedAt);
+      expect(storage.deleteProfilePicture).not.toHaveBeenCalled();
+      expect(dao.updateUser).not.toHaveBeenCalled();
+      expect(user.toUserDto).not.toHaveBeenCalled();
     },
   );
 
-  it("reports the original deletion failure even when rollback also fails", async () => {
-    storage.deleteProfilePicture
-      .mockRejectedValueOnce(new Error("original failure"))
-      .mockRejectedValueOnce(new Error("rollback failure"));
-    await expect(service.updateProfilePicture("token", picture)).rejects.toThrow(
-      "original failure",
-    );
-    expect(dao.updateUser).not.toHaveBeenCalled();
-  });
-
-  it("rolls back the uploaded image and retains the old image when saving fails", async () => {
-    const error = new Error("save failed");
-    dao.updateUser.mockRejectedValue(error);
-    await expect(service.updateProfilePicture("token", picture)).rejects.toThrow("save failed");
-    expect(storage.deleteProfilePicture).toHaveBeenCalledWith("new-image", "user-id");
-    expect(storage.deleteProfilePicture).not.toHaveBeenCalledWith("old-image", "user-id");
-  });
-
-  it("retains an existing object when the upload returns the same image URL", async () => {
+  it("returns the existing user without saving, deleting or changing its timestamp for the same URL", async () => {
+    const previousUpdatedAt = user.updatedAt;
     storage.uploadProfilePicture.mockResolvedValue("old-image");
-    await service.updateProfilePicture("token", picture);
-    expect(storage.deleteProfilePicture).not.toHaveBeenCalledWith("old-image", "user-id");
+    jest.mocked(user.toUserDto).mockReturnValue(dto);
+
+    expect(await service.updateProfilePicture("token", picture)).toBe(dto);
+
+    expect(storage.uploadProfilePicture).toHaveBeenCalledTimes(1);
+    expect(user.profilePictureUrl).toBe("old-image");
+    expect(user.updatedAt).toBe(previousUpdatedAt);
+    expect(dao.updateUser).not.toHaveBeenCalled();
+    expect(storage.deleteProfilePicture).not.toHaveBeenCalled();
+  });
+
+  it.each([new Error("delete failed"), "delete failed"])(
+    "logs an old-image deletion failure and returns the saved replacement without rollback: %p",
+    async (error) => {
+      storage.deleteProfilePicture.mockRejectedValueOnce(error);
+
+      expect(await service.updateProfilePicture("token", picture)).toBe(updatedDto);
+
+      expect(dao.updateUser).toHaveBeenCalledTimes(1);
+      expect(dao.updateUser).toHaveBeenCalledWith(user);
+      expect(user).toMatchObject({ profilePictureUrl: "new-image", updatedAt: new Date(now) });
+      expect(storage.deleteProfilePicture).toHaveBeenCalledTimes(1);
+      expect(storage.deleteProfilePicture).toHaveBeenCalledWith("old-image", "user-id");
+      expect(console.error).toHaveBeenCalled();
+      expect(jest.mocked(console.error).mock.calls.flat().map(String).join(" ")).toContain(
+        "delete failed",
+      );
+    },
+  );
+
+  it("waits for saving to finish before attempting old-image deletion", async () => {
+    let finishSave!: () => void;
+    let signalSaveStarted!: () => void;
+    const savePending = new Promise<void>((resolve) => {
+      finishSave = resolve;
+    });
+    const saveStarted = new Promise<void>((resolve) => {
+      signalSaveStarted = resolve;
+    });
+    dao.updateUser.mockImplementationOnce(() => {
+      signalSaveStarted();
+      return savePending;
+    });
+
+    const updating = service.updateProfilePicture("token", picture);
+    await saveStarted;
+    try {
+      expect(storage.deleteProfilePicture).not.toHaveBeenCalled();
+      expect(user.toUserDto).not.toHaveBeenCalled();
+    } finally {
+      finishSave();
+    }
+
+    expect(await updating).toBe(updatedDto);
+    expect(storage.deleteProfilePicture).toHaveBeenCalledWith("old-image", "user-id");
+  });
+
+  it("waits for the old-image deletion attempt before returning the saved user", async () => {
+    let finishDeletion!: () => void;
+    let signalDeletionStarted!: () => void;
+    const deletionPending = new Promise<void>((resolve) => {
+      finishDeletion = resolve;
+    });
+    const deletionStarted = new Promise<void>((resolve) => {
+      signalDeletionStarted = resolve;
+    });
+    storage.deleteProfilePicture.mockImplementationOnce(() => {
+      signalDeletionStarted();
+      return deletionPending;
+    });
+    let returned = false;
+
+    const updating = service.updateProfilePicture("token", picture).then((result) => {
+      returned = true;
+      return result;
+    });
+    await deletionStarted;
+    // Let a prematurely returned service promise settle while cleanup remains pending.
+    await Promise.resolve();
+    try {
+      expect(dao.updateUser).toHaveBeenCalledTimes(1);
+      expect(returned).toBe(false);
+    } finally {
+      finishDeletion();
+    }
+
+    expect(await updating).toBe(updatedDto);
+  });
+
+  it.each(["old-image", ""])(
+    "deletes only the new upload and returns an error when saving fails (old URL %j)",
+    async (oldUrl) => {
+      user.profilePictureUrl = oldUrl;
+      dao.updateUser.mockRejectedValue(new Error("save failed"));
+
+      await expect(service.updateProfilePicture("token", picture)).rejects.toThrow();
+
+      expect(dao.updateUser).toHaveBeenCalledTimes(1);
+      expect(storage.deleteProfilePicture).toHaveBeenCalledTimes(1);
+      expect(storage.deleteProfilePicture).toHaveBeenCalledWith("new-image", "user-id");
+      expect(user.toUserDto).not.toHaveBeenCalled();
+    },
+  );
+
+  it("still returns an error and preserves the old image if cleanup of an unsaved upload also fails", async () => {
+    dao.updateUser.mockRejectedValue(new Error("save failed"));
+    storage.deleteProfilePicture.mockRejectedValue(new Error("cleanup failed"));
+
+    await expect(service.updateProfilePicture("token", picture)).rejects.toThrow();
+
+    expect(storage.deleteProfilePicture).toHaveBeenCalledTimes(1);
+    expect(storage.deleteProfilePicture).toHaveBeenCalledWith("new-image", "user-id");
+    expect(user.toUserDto).not.toHaveBeenCalled();
   });
 });
 

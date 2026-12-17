@@ -264,33 +264,44 @@ export class UserService {
       updateRequest.imageFileExtension,
     );
 
-    if (user.profilePictureUrl) {
-      try {
-        await this._imageStorage.deleteProfilePicture(user.profilePictureUrl, user.userId);
-      } catch (error: unknown) {
-        // An error occurred trying to delete the old image, delete the new one and throw
-        console.error("An error occurred attempting to delete a profile picture:", error);
-
-        try {
-          await this._imageStorage.deleteProfilePicture(newProfilePictureUrl, user.userId);
-        } catch (error: unknown) {
-          console.error("Rollback deletion of new profile picture failed:", error);
-        }
-
-        const message = error instanceof Error ? error.message : String(error);
-        throw new UserServiceError(
-          `An error occurred attempting to delete the old profile picture: ${message}`,
-          HTTP_CODES.get("internal-server-error"),
-        );
-      }
+    if (user.profilePictureUrl === newProfilePictureUrl) {
+      // same image, do not re-upload
+      return user.toUserDto();
     }
 
     const now = new Date(Date.now());
 
+    const prevProfilePictureUrl = user.profilePictureUrl;
+
     user.profilePictureUrl = newProfilePictureUrl;
     user.updatedAt = now;
 
-    await this._userDao.updateUser(user);
+    try {
+      await this._userDao.updateUser(user);
+    } catch (error: unknown) {
+      // failed to update the User in the database, throw an error
+      console.error(
+        `Failed to update the user in the database with error: ${error instanceof Error ? error.message : String(error)}`,
+      );
+
+      try {
+        await this._imageStorage.deleteProfilePicture(newProfilePictureUrl, user.userId);
+      } catch (error: unknown) {
+        const message = error instanceof Error ? error.message : String(error);
+        console.error(`An error occurred attempting to delete the new profile picture: ${message}`);
+      }
+
+      throw new UserServiceError("Failed to update user with new profile picture", 500);
+    }
+
+    if (prevProfilePictureUrl) {
+      try {
+        await this._imageStorage.deleteProfilePicture(prevProfilePictureUrl, user.userId);
+      } catch (error: unknown) {
+        // An error occurred trying to delete the old image, log and return the new user
+        console.error("An error occurred attempting to delete a profile picture:", error);
+      }
+    }
 
     return user.toUserDto();
   }
@@ -334,13 +345,19 @@ export class UserService {
     await this.comparePasswords(request.password, user.hashedPassword);
 
     const exists: User | null = await getOperation(request.newField);
-    if (exists && exists[field as "email" | "username"] === request.newField) {
+    if (
+      exists &&
+      (exists[field as "email" | "username"] === request.newField ||
+        exists[field as "email" | "username"].toLocaleLowerCase().trim() ===
+          request.newField.toLocaleLowerCase().trim()) &&
+      exists.userId == user.userId
+    ) {
       throw new UserServiceError(
         `${request.newField} is already your current ${field}`,
         HTTP_CODES.get("bad-request"),
       );
     }
-    if (exists) {
+    if (exists && exists.userId !== user.userId) {
       throw new UserServiceError(`That ${field} is already in use`, HTTP_CODES.get("conflict"));
     }
 
