@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AuthToken, User, UserInfo, UserInfoActions } from "./UserInfo";
 import { UserInfoActionsContext, UserInfoContext } from "./UserInfoContext";
 import { server } from "../../net/ServerFacade";
@@ -36,14 +36,26 @@ const UserInfoProvider: React.FC<Props> = ({ children }) => {
   };
 
   const [userInfo, setUserInfo] = useState<UserInfo>({ user: null, authToken: null });
+  const sessionRevCount = useRef<number>(0);
 
   useEffect(() => {
+    let cancelled = false;
+
     const getSession = async () => {
+      const restoreRevision: number = sessionRevCount.current;
+
       const info: UserInfo = await retrieveFromLocalStorage();
-      setUserInfo(info);
+
+      if (!cancelled && sessionRevCount.current === restoreRevision) {
+        setUserInfo(info);
+      }
     };
 
-    getSession();
+    void getSession();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   /* eslint-disable react-hooks/exhaustive-deps */
@@ -54,12 +66,16 @@ const UserInfoProvider: React.FC<Props> = ({ children }) => {
       longTermAuthToken: AuthToken | null = null,
       remember: boolean = false,
     ) => {
+      sessionRevCount.current++;
+
       setUserInfo(() => {
         return {
           user: user,
           authToken: shortTermAuthToken,
         };
       });
+
+      clearLocalStorage();
 
       if (remember) {
         saveToLocalStorage(longTermAuthToken);
@@ -69,6 +85,8 @@ const UserInfoProvider: React.FC<Props> = ({ children }) => {
   );
 
   const clearUserInfo = useCallback(() => {
+    sessionRevCount.current++;
+
     setUserInfo(() => {
       return {
         user: null,

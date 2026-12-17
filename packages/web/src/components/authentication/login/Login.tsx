@@ -78,6 +78,7 @@ const Login = (/* props: Props */) => {
         submitButtonDisabled={submitButtonDisabled}
         submit={submit}
         switchAuthenticationMethodFactory={switchAuthenticationMethodFactory}
+        loadingText="Logging in..."
       />
     </>
   );

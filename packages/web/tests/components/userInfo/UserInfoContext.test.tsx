@@ -13,7 +13,7 @@ function Consumer() {
   const currentInfo = useContext(UserInfoContext);
   const currentActions = useContext(UserInfoActionsContext);
   useEffect(() => {
-    info = currentInfo;
+    info = currentInfo!;
     actions = currentActions;
   }, [currentInfo, currentActions]);
   return null;

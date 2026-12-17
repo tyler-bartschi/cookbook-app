@@ -12,5 +12,11 @@ export const useUserInfoActions = (): UserInfoActions => {
 };
 
 export const useUserInfo = (): UserInfo => {
-  return useContext(UserInfoContext);
+  const info: UserInfo | undefined = useContext(UserInfoContext);
+
+  if (info === undefined) {
+    throw new Error("UserInfoContext must be used from within the UserInfoProvider");
+  }
+
+  return info;
 };

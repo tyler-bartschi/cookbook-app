@@ -8,7 +8,7 @@ const ProfileInfo = () => {
   const [panelOpen, setPanelOpen] = useState(false);
 
   const panelRef = useRef<HTMLDivElement | null>(null);
-  const toggleRef = useRef<HTMLDivElement | null>(null);
+  const toggleRef = useRef<HTMLButtonElement | null>(null);
 
   const closePanel = () => {
     setPanelOpen(false);
@@ -43,7 +43,8 @@ const ProfileInfo = () => {
             {/* add a route for this (in App) then navigate to that route */}
             Login
           </NavLink>
-          <div
+          <button
+            type="button"
             ref={toggleRef}
             className="profile-panel-toggle"
             aria-label="Toggle profile menu"
@@ -62,7 +63,7 @@ const ProfileInfo = () => {
                   : "profile-info-chevron"
               }
             />
-          </div>
+          </button>
         </div>
       )}
       {loggedIn ? (

@@ -11,6 +11,7 @@ interface Props {
   setRememberMe: (value: boolean) => void;
   submitButtonDisabled: () => boolean;
   isLoading: boolean;
+  loadingText: string;
   submit: SubmitEventHandler<HTMLFormElement>;
 }
 
@@ -19,7 +20,7 @@ const AuthenticationFormLayout = (props: Props) => {
     <>
       <div>
         <form className="authentication-form-wrapper" onSubmit={props.submit}>
-          <img className="authentication-icon" src="/cookbook-icon-v1.png" />
+          <img className="authentication-icon" src="/cookbook-icon-v1.png" alt="cookbook icon" />
           <h1 className="authentication-header">{props.headingText}</h1>
 
           {props.inputFieldFactory()}
@@ -50,7 +51,7 @@ const AuthenticationFormLayout = (props: Props) => {
               <LoaderCircle className="authentication-submit-spinner" aria-hidden="true" />
             )}
 
-            <span>{props.isLoading ? "Logging in..." : props.submitButtonLabel}</span>
+            <span>{props.isLoading ? props.loadingText : props.submitButtonLabel}</span>
           </button>
         </form>
       </div>

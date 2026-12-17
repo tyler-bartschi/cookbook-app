@@ -3,9 +3,8 @@ import { createContext, useEffect } from "react";
 import type { UserInfo, UserInfoActions } from "../../../src/components/userInfo/UserInfo";
 import { createRenderer } from "../../helpers/render";
 
-const defaultInfo = {} as UserInfo;
 const defaultActions = { updateUserInfo: jest.fn(), clearUserInfo: jest.fn() };
-const infoContext = createContext<UserInfo>(defaultInfo);
+const infoContext = createContext<UserInfo | undefined>(undefined);
 const actionsContext = createContext<UserInfoActions>(defaultActions);
 jest.unstable_mockModule("../../../src/components/userInfo/UserInfoContext", () => ({
   UserInfoContext: infoContext,

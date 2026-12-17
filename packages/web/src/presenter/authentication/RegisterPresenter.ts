@@ -13,6 +13,6 @@ export class RegisterPresenter extends Presenter<RegisterView> {
   }
 
   public submitButtonStatus(username: string, email: string, password: string): boolean {
-    return !username || !email || !password;
+    return !username.trim() || !email.trim() || !password;
   }
 }

@@ -18,6 +18,7 @@ beforeEach(() => {
     setRememberMe: jest.fn(),
     submitButtonDisabled: jest.fn(() => false),
     isLoading: false,
+    loadingText: "Logging in...",
     submit: jest.fn<ComponentProps<typeof AuthenticationFormLayout>["submit"]>((event) =>
       event.preventDefault(),
     ),
@@ -102,9 +103,10 @@ describe("AuthenticationFormLayout", () => {
         {...props}
         headingText="Register for cookbook"
         submitButtonLabel="Register"
+        loadingText="Registering..."
         isLoading
       />,
     );
-    expect(ui.container.querySelector("button")?.textContent).not.toMatch(/logging in/i);
+    expect(ui.container.querySelector("button")?.textContent).toBe("Registering...");
   });
 });

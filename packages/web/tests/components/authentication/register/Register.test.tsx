@@ -59,6 +59,7 @@ describe("Register component", () => {
     await ui.render(<Register />);
     expect(layout.headingText).toBe("Register for cookbook");
     expect(layout.submitButtonLabel).toBe("Register");
+    expect(layout.loadingText).toBe("Registering...");
     expect(layout.isLoading).toBe(false);
     expect(layout.rememberMe).toBe(false);
     expect(fields.usernameOrEmailError).toBe("");

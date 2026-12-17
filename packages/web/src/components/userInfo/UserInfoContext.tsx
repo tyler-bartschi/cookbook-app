@@ -1,7 +1,7 @@
 import { Context, createContext } from "react";
 import { UserInfo, UserInfoActions } from "./UserInfo";
 
-export const UserInfoContext = createContext<UserInfo>({} as UserInfo);
+export const UserInfoContext = createContext<UserInfo | undefined>(undefined);
 
 const defaultUserInfoActions: UserInfoActions = {
   updateUserInfo: () => null,

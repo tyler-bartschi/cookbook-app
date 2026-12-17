@@ -52,6 +52,7 @@ describe("Login component", () => {
     await ui.render(<Login />);
     expect(layout.headingText).toBe("Login to cookbook");
     expect(layout.submitButtonLabel).toBe("Login");
+    expect(layout.loadingText).toBe("Logging in...");
     expect(layout.isLoading).toBe(false);
     expect(layout.rememberMe).toBe(false);
     expect(fields.usernameOrEmailError).toBe("");

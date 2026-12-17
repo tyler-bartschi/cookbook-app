@@ -104,6 +104,7 @@ const Register = () => {
         submitButtonDisabled={submitButtonDisabled}
         submit={submit}
         switchAuthenticationMethodFactory={switchAuthenticationMethodFactory}
+        loadingText="Registering..."
       />
     </>
   );

@@ -12,6 +12,6 @@ export class LoginPresenter extends Presenter<LoginView> {
   }
 
   public submitButtonStatus(identifier: string, password: string): boolean {
-    return !identifier || !password;
+    return !identifier.trim() || !password;
   }
 }
