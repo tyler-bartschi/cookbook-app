@@ -1,0 +1,128 @@
+.toaster-container {
+  position: fixed;
+  z-index: var(--cb-z-index);
+  display: grid;
+  gap: var(--cb-space-3);
+  width: min(20rem, calc(100vw - 24px));
+}
+
+.top-right {
+  top: 12px;
+  right: 12px;
+}
+
+.bottom-right {
+  bottom: 12px;
+  right: 12px;
+}
+
+.top-left {
+  top: 12px;
+  left: 12px;
+}
+
+.bottom-left {
+  bottom: 12px;
+  left: 12px;
+}
+
+.toast-wrapper {
+  /* Info colors are the default */
+  --toast-brackground: var(--cb-status-info-background);
+  --toast-content: var(--cb-status-info-content);
+  --toast-border: var(--cb-status-info-border);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--cb-space-3);
+  padding: var(--cb-space-4);
+
+  color: var(--toast-content);
+  background: var(--toast-background);
+  border: var(--cb-border-width-thin) solid var(--toast-border);
+  border-inline-start: var(--cb-border-width-thick) solid currentColor;
+  border-radius: var(--cb-radius-lg);
+  box-shadow: var(--cb-shadow-md);
+
+  font-size: var(--cb-text-label-size);
+  line-height: var(--cb-text-body-line-height);
+
+  animation: toast-enter 200ms ease-out both;
+}
+
+.toast-wrapper[data-toast-type="Error"] {
+  --toast-background: var(--cb-status-danger-background);
+  --toast-content: var(--cb-status-danger-content);
+  --toast-border: var(--cb-status-danger-border);
+}
+
+.toast-wrapper[data-leaving="true"] {
+  animation: toast-exit 160ms ease-in both;
+  pointer-events: none;
+}
+
+.toast-content {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.toast-header {
+  margin-bottom: var(--cb-space-1);
+  font-weight: var(--cb-text-emphasis-weight);
+}
+
+.toast-body {
+  white-space: pre-wrap;
+}
+
+.toast-close {
+  display: grid;
+  place-items: center;
+  width: var(--cb-size-control-sm);
+  height: var(--cb-size-control-sm);
+  padding: 0;
+
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: var(--cb-radius-sm);
+  cursor: pointer;
+  font-size: var(--cb-font-size-xl);
+  line-height: 1;
+}
+
+.toast-close:hover {
+  color: var(--cb-color-brand-700);
+}
+
+@keyframes toast-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes toast-exit {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-wrapper,
+  .toast-wrapper[data-leaving="true"] {
+    animation-duration: 1ms;
+  }
+}

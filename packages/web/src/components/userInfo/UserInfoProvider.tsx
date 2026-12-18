@@ -10,17 +10,17 @@ interface Props {
 }
 
 const UserInfoProvider: React.FC<Props> = ({ children }) => {
-  const saveToLocalStorage = (longTermAuthToken: AuthToken | null): void => {
+  const clearLocalStorage = (): void => {
+    localStorage.removeItem(CURRENT_LONG_TERM_AUTH_KEY);
+  };
+
+  const saveToLocalStorage = useCallback((longTermAuthToken: AuthToken | null): void => {
     if (longTermAuthToken === null) {
       clearLocalStorage();
       return;
     }
     localStorage.setItem(CURRENT_LONG_TERM_AUTH_KEY, longTermAuthToken.authToken);
-  };
-
-  const clearLocalStorage = (): void => {
-    localStorage.removeItem(CURRENT_LONG_TERM_AUTH_KEY);
-  };
+  }, []);
 
   const retrieveFromLocalStorage = async (): Promise<UserInfo> => {
     const longTermAuthToken: string | null = localStorage.getItem(CURRENT_LONG_TERM_AUTH_KEY);
@@ -58,7 +58,6 @@ const UserInfoProvider: React.FC<Props> = ({ children }) => {
     };
   }, []);
 
-  /* eslint-disable react-hooks/exhaustive-deps */
   const updateUserInfo = useCallback(
     (
       user: User | null,
@@ -81,7 +80,7 @@ const UserInfoProvider: React.FC<Props> = ({ children }) => {
         saveToLocalStorage(longTermAuthToken);
       }
     },
-    [],
+    [saveToLocalStorage],
   );
 
   const clearUserInfo = useCallback(() => {

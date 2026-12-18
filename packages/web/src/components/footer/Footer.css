@@ -4,7 +4,6 @@
   align-items: center;
   justify-content: center;
   gap: var(--cb-space-4);
-  padding: var(--cb-size-control-sm);
   min-height: 12vh;
   width: 100%;
   background-color: var(--cb-background-brand);

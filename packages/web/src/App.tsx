@@ -9,13 +9,14 @@ import Ask from "./components/mainPages/Ask";
 import Login from "./components/authentication/login/Login";
 import Register from "./components/authentication/register/Register";
 import { useState } from "react";
+import Toaster from "./components/toaster/Toaster";
 
 const App = () => {
   const [authenticated] = useState<boolean>(false);
 
   return (
     <div id="root">
-      {/* add a Toaster here probably */}
+      <Toaster position="bottom-right" />
       <BrowserRouter>
         {authenticated ? <AuthenticatedRoutes /> : <UnauthenticatedRoutes />}
       </BrowserRouter>
