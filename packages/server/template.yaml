@@ -80,10 +80,10 @@ Resources:
     Metadata:
       BuildMethod: esbuild
       BuildProperties:
-        Format: esm
+        Format: cjs
         Minify: false
         OutExtension:
-          - .js=.mjs
+          - .js=.cjs
         Target: es2022
         Sourcemap: true
         EntryPoints:
@@ -110,10 +110,10 @@ Resources:
     Metadata:
       BuildMethod: esbuild
       BuildProperties:
-        Format: esm
+        Format: cjs
         Minify: false
         OutExtension:
-          - .js=.mjs
+          - .js=.cjs
         Target: es2022
         Sourcemap: true
         EntryPoints:
@@ -149,10 +149,10 @@ Resources:
     Metadata:
       BuildMethod: esbuild
       BuildProperties:
-        Format: esm
+        Format: cjs
         Minify: false
         OutExtension:
-          - .js=.mjs
+          - .js=.cjs
         Target: es2022
         Sourcemap: true
         EntryPoints:
@@ -181,10 +181,10 @@ Resources:
     Metadata:
       BuildMethod: esbuild
       BuildProperties:
-        Format: esm
+        Format: cjs
         Minify: false
         OutExtension:
-          - .js=.mjs
+          - .js=.cjs
         Target: es2022
         Sourcemap: true
         EntryPoints:
@@ -213,10 +213,10 @@ Resources:
     Metadata:
       BuildMethod: esbuild
       BuildProperties:
-        Format: esm
+        Format: cjs
         Minify: false
         OutExtension:
-          - .js=.mjs
+          - .js=.cjs
         Target: es2022
         Sourcemap: true
         EntryPoints:
@@ -243,10 +243,10 @@ Resources:
     Metadata:
       BuildMethod: esbuild
       BuildProperties:
-        Format: esm
+        Format: cjs
         Minify: false
         OutExtension:
-          - .js=.mjs
+          - .js=.cjs
         Target: es2022
         Sourcemap: true
         EntryPoints:
@@ -273,10 +273,10 @@ Resources:
     Metadata:
       BuildMethod: esbuild
       BuildProperties:
-        Format: esm
+        Format: cjs
         Minify: false
         OutExtension:
-          - .js=.mjs
+          - .js=.cjs
         Target: es2022
         Sourcemap: true
         EntryPoints:
@@ -308,10 +308,10 @@ Resources:
     Metadata:
       BuildMethod: esbuild
       BuildProperties:
-        Format: esm
+        Format: cjs
         Minify: false
         OutExtension:
-          - .js=.mjs
+          - .js=.cjs
         Target: es2022
         Sourcemap: true
         EntryPoints:
@@ -340,10 +340,10 @@ Resources:
     Metadata:
       BuildMethod: esbuild
       BuildProperties:
-        Format: esm
+        Format: cjs
         Minify: false
         OutExtension:
-          - .js=.mjs
+          - .js=.cjs
         Target: es2022
         Sourcemap: true
         EntryPoints:
@@ -375,10 +375,10 @@ Resources:
     Metadata:
       BuildMethod: esbuild
       BuildProperties:
-        Format: esm
+        Format: cjs
         Minify: false
         OutExtension:
-          - .js=.mjs
+          - .js=.cjs
         Target: es2022
         Sourcemap: true
         EntryPoints:

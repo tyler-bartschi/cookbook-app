@@ -1,3 +1,5 @@
+name: Validation
+
 on:
   push:
   pull_request:

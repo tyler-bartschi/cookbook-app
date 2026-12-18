@@ -1,6 +1,10 @@
 name: Deploy Cookbook Frontend Distribution
 
 on:
+  workflow_run:
+    workflows: ["Validation"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -9,6 +13,11 @@ permissions:
 
 jobs:
   deploy:
+    if: >-
+      ${{
+        github.event_name == 'workflow_dispatch' || 
+        (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'push') }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -17,6 +26,8 @@ jobs:
     steps:
       - name: Check out repo
         uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Set up SAM CLI
         uses: aws-actions/setup-sam@v2
