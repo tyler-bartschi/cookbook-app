@@ -21,6 +21,7 @@ const Post = () => null;
 const Ask = () => null;
 const Login = () => null;
 const Register = () => null;
+const toaster = jest.fn<(props: { position: string }) => null>(() => null);
 // Control the unfinished authentication state to check both route declarations in isolation.
 let authState: boolean | undefined;
 jest.unstable_mockModule("react", () => ({
@@ -47,6 +48,8 @@ jest.unstable_mockModule("../src/components/authentication/login/Login", () => (
 jest.unstable_mockModule("../src/components/authentication/register/Register", () => ({
   default: Register,
 }));
+// App owns placement; Toaster's observers, timers and message state belong to its own unit.
+jest.unstable_mockModule("../src/components/toaster/Toaster", () => ({ default: toaster }));
 const { default: App } = await import("../src/App");
 const ui = createRenderer();
 beforeEach(() => {
@@ -62,6 +65,18 @@ function getPageRoutes() {
     isValidElement,
   ) as ReactElement<RouteProps>[];
 }
+
+describe("App notifications", () => {
+  it.each([false, true])(
+    "renders one bottom-right toaster with authenticated=%s",
+    async (authenticated) => {
+      authState = authenticated;
+      await ui.render(<App />);
+      expect(toaster).toHaveBeenCalledTimes(1);
+      expect(toaster.mock.calls[0]![0]).toEqual({ position: "bottom-right" });
+    },
+  );
+});
 
 describe("App guest route configuration", () => {
   it("places the current guest routes in a browser router and shared layout", async () => {
