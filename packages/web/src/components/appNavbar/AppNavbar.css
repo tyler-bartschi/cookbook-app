@@ -1,3 +1,7 @@
+.navbar-container {
+  position: relative;
+}
+
 .navbar-wrapper {
   display: flex;
   flex-direction: row;
@@ -47,4 +51,30 @@
   min-width: 0;
   justify-content: flex-end;
   align-items: center;
+}
+
+.nav-link {
+  text-decoration: none;
+  color: inherit;
+}
+
+.nav-link:hover {
+  color: var(--cb-color-neutral-200);
+}
+
+.floating-link-indicator {
+  position: absolute;
+  height: 0.2rem;
+  border-radius: 16px;
+  background-color: var(--cb-color-neutral-100);
+  top: 8px;
+  right: 8px;
+  opacity: 0;
+  transition:
+    left 300ms ease-in-out 0s,
+    width 300ms ease-in-out 0s,
+    transform 200ms ease,
+    opacity 200ms ease 0s;
+
+  transform-origin: center;
 }
