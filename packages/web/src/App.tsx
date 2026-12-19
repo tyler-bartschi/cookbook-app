@@ -10,6 +10,8 @@ import Login from "./components/authentication/login/Login";
 import Register from "./components/authentication/register/Register";
 import { useState } from "react";
 import Toaster from "./components/toaster/Toaster";
+import PrivacyPolicy from "./components/mainPages/PrivacyPolicy";
+import NotFound from "./components/mainPages/NotFound";
 
 const App = () => {
   const [authenticated] = useState<boolean>(false);
@@ -34,8 +36,9 @@ const AuthenticatedRoutes = () => {
         <Route path="search" element={<Search />} />
         <Route path="post" element={<Post />} />
         <Route path="ask" element={<Ask />} />
+        <Route path="privacy-policy" element={<PrivacyPolicy />} />
         <Route path="logout" element={<Navigate to="/" />} />
-        <Route path="*" element={<Navigate to="/home" />} />
+        <Route path="*" element={<NotFound />} />
         {/* switch the above to 404? */}
       </Route>
     </Routes>
@@ -52,9 +55,10 @@ const UnauthenticatedRoutes = () => {
         <Route path="search" element={<Search />} />
         <Route path="post" element={<Post />} />
         <Route path="ask" element={<Ask />} />
+        <Route path="privacy-policy" element={<PrivacyPolicy />} />
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
-        <Route path="*" element={<Navigate to="/home" />} />
+        <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
   );

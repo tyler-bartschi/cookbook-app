@@ -7,7 +7,7 @@ const Footer = () => {
       <div className="footer-wrapper">
         <div className="footer-links">
           Useful Links
-          <Link to="/" className="footer-link">
+          <Link to="/privacy-policy" className="footer-link">
             Privacy Policy
           </Link>
           {/* eventually replace above with an actual privacy policy page */}

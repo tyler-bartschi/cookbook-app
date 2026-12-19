@@ -1,0 +1,20 @@
+.four-oh-four-wrapper {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  gap: var(--cb-space-3);
+  margin: 12vh auto;
+}
+
+.four-oh-four {
+  color: var(--cb-content-brand);
+  font-size: 5rem;
+  font-weight: var(--cb-font-weight-bold);
+}
+
+.four-oh-four-text {
+  font-size: var(--cb-font-size-lg);
+  margin-bottom: 1rem;
+}
