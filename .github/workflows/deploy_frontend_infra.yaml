@@ -76,8 +76,8 @@ jobs:
       - name: Invalidate CloudFront cache
         run: |
           DISTRIBUTION_ID=$(aws cloudformation describe-stacks \
-            --stack-name cookbook-frontend
-            --region us-east-1
+            --stack-name cookbook-frontend \
+            --region us-east-1 \
             --query "Stacks[0].Outputs[?OutputKey=='DistributionId'].OutputValue | [0]" \
             --output text)
 
